@@ -65,19 +65,27 @@ test('blob page opens from the blobs list', async ({ page }) => {
   // Fake data is seeded by the date, so a fixed blob such as 5-0 doesn't exist
   // every day. The newest blob in the list always does.
   await page.goto('/transactions');
-  await page
+  const link = page
     .locator('table tbody a[href^="/transaction/"]')
     .filter({ visible: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/transaction\/\d+-\d+$/);
+    .first();
+  const href = await link.getAttribute('href');
+  const [, height] = href?.match(/^\/transaction\/(\d+)-\d+$/) ?? [];
+  expect(height, `unexpected blob link ${href}`).toBeDefined();
+
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
   await expect(
     page.getByRole('heading', { name: 'Blob Details' }),
   ).toBeVisible();
-  // The fake lookup doesn't count positions the way the list does, so which
-  // blob opens can differ. Check only that real values replaced the loading
-  // placeholder.
-  await expect(field(page, 'Block')).toHaveText(/^[\d,]+$/);
+  // Block shows thousands separators, such as "5,634".
+  await expect
+    .poll(async () =>
+      (await field(page, 'Block').innerText()).replace(/,/g, ''),
+    )
+    .toBe(height);
+  // The fake lookup counts positions from the end of the block (#483), so the
+  // position can differ from the link's. Check only that it loaded.
   await expect(field(page, 'Position in block')).toHaveText(/^\d+$/);
 });
 
