@@ -122,10 +122,12 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
   // Data encoding may change / be modified by different versioning in the
   // future.
 
-  // Data is expected to be a 32 byte Signature
+  // Data is expected to start with the signature (integers are big-endian):
   //
-  // Afterwards, until the payload is all accounted for it should be the
-  // following elements:
+  // - Signature Length (uint64)
+  // - Signature (Signature Length bytes)
+  //
+  // Afterwards, until the payload is all accounted for, message records:
   //
   // - Message Index (uint64)
   // - Message Length (uint64)
@@ -148,7 +150,6 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
     return null;
   }
 
-  // 32 bytes for the signature
   const signature = payload.subarray(i, i + Number(signatureLength));
   // Validate the Signature?
   i += signature.byteLength;

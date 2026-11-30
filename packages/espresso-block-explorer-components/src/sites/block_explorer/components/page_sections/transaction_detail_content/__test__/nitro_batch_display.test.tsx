@@ -131,6 +131,21 @@ describe('extractNitroBatch', () => {
     expectBatch(extractNitroBatch(payload), firstMessage);
   });
 
+  it('keeps the complete message when the next message body is truncated', () => {
+    const payload = encodePayload(
+      signatureLength,
+      signature,
+      firstMessage.index,
+      firstMessage.length,
+      firstMessage.contents,
+      secondMessage.index,
+      50n,
+      new Uint8Array(20).fill(0x44),
+    );
+
+    expectBatch(extractNitroBatch(payload), firstMessage);
+  });
+
   it('decodes a batch from a view within a larger buffer', () => {
     const padding = 8;
     const backing = new Uint8Array(validBatch.byteLength + 2 * padding).fill(
