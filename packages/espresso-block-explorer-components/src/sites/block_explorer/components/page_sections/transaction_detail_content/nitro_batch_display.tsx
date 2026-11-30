@@ -131,32 +131,49 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
   // - Message Length (uint64)
   // - Message Contents (Uint8Array of Message Length bytes)
 
+  // Payloads that don't fit this format return null rather than throw, or
+  // return the complete messages read before the data ran out.
+  const l = payload.byteLength;
+  if (l < 8) {
+    return null;
+  }
+
   let i = 0;
-  const dv = new DataView(payload.buffer);
+  const dv = new DataView(payload.buffer, payload.byteOffset, l);
   const signatureLength = dv.getBigUint64(0, false);
   i += 8;
+
+  // Compared as a bigint, as a uint64 can exceed Number's precision.
+  if (signatureLength > BigInt(l - i)) {
+    return null;
+  }
 
   // 32 bytes for the signature
   const signature = payload.subarray(i, i + Number(signatureLength));
   // Validate the Signature?
   i += signature.byteLength;
 
-  const l = payload.byteLength;
-  for (; i < l;) {
-    const messageIndex = dv.getBigUint64(i, false);
+  let truncated = false;
+  while (i < l) {
+    if (l - i < 16) {
+      console.error('nitro batch data is malformed, message header is cut off');
+      truncated = true;
+      break;
+    }
 
+    const messageIndex = dv.getBigUint64(i, false);
     i += 8;
     const dataSize = dv.getBigUint64(i, false);
     i += 8;
 
-    const size = Number(dataSize);
-    if (i + size > l) {
+    if (dataSize > BigInt(l - i)) {
       console.error(
         'nitro batch data is malformed, message size exceeds data length',
         i,
-        size,
+        dataSize,
         l,
       );
+      truncated = true;
       break;
     }
 
@@ -175,6 +192,10 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
         nitroMessageWithMetadata,
       ),
     );
+  }
+
+  if (truncated && messages.length === 0) {
+    return null;
   }
 
   return new NitroBatchV0(
