@@ -1,4 +1,3 @@
-import { assertNotNull } from '@/assert/assert';
 import { uint8ArrayToArrayBufferCodec } from '@/convert/codec/uint8_array';
 import { createBufferedDataView, Endianess } from '@/convert/data_view';
 import { createRLPDeserializer } from '@/convert/rlp';
@@ -139,7 +138,9 @@ export function decodeNitroL1IncomingMessage(
     // const batchGasCost = deserializer.deserializeUint64();
 
     const header = decodeNitroL1IncomingMessageHeader(headerData);
-    assertNotNull(header);
+    if (header === null) {
+      return null;
+    }
 
     return new NitroL1IncomingMessage(
       header,

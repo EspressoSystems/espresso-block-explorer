@@ -1,4 +1,3 @@
-import { assertNotNull } from '@/assert/assert';
 import { default as TableLabeledValue } from '@/block_explorer/components/layout/table_labeled_value/table_labeled_value';
 import { default as CopyWalletAddress } from '@/block_explorer/components/text/copy_wallet_address';
 import {
@@ -65,7 +64,10 @@ export function decodeNitroMessageWithMetadata(
       messageWithMetadataDeserializer.deserializeUint64();
 
     const message = decodeNitroL1IncomingMessage(messageData);
-    assertNotNull(message);
+    if (message === null) {
+      return null;
+    }
+
     return new NitroMessageWithMetadata(message, delayedMessagesRead);
   } catch (err) {
     console.debug('Failed to decode Nitro Message with Metadata', err);
@@ -370,6 +372,25 @@ const KindDisplay: React.FC<KindDisplayProps> = ({ kind }) => {
   }
 };
 
+// The most seconds a Date can hold: 8.64e15 milliseconds.
+const maxDateSeconds = 8_640_000_000_000n;
+
+/**
+ * NitroTimestamp shows a header timestamp as a date, or in seconds when it is
+ * later than any Date can hold.
+ */
+const NitroTimestamp: React.FC<{ seconds: bigint }> = ({ seconds }) => {
+  if (seconds > maxDateSeconds) {
+    return (
+      <>
+        <NumberText number={seconds} /> <Text text="seconds" />
+      </>
+    );
+  }
+
+  return <DateTimeText date={new Date(Number(seconds) * 1000)} />;
+};
+
 export interface NitroMessageWithMetadataDisplayProps {
   data: null | NitroMessageWithMetadata;
 }
@@ -418,9 +439,7 @@ export const NitroMessageWithMetadataDisplay: React.FC<
 
       <TableLabeledValue>
         <Text text="Timestamp" />
-        <DateTimeText
-          date={new Date(Number(data.message.header.timestamp) * 1000)}
-        />
+        <NitroTimestamp seconds={data.message.header.timestamp} />
       </TableLabeledValue>
 
       {/* Delayed Messages */}

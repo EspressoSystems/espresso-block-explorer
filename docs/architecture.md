@@ -119,7 +119,10 @@ Dockerfile           multi-stage; final targets `block-explorer` and `delegation
 - Each response type has a decoder that asserts required keys and decodes field by field. For example, `ExplorerBlockDetail` decodes tagged-base64 hashes, RFC 3339 times, hex addresses and monetary values (`explorer/block_detail.ts:41-63`).
 - Codecs live in `LIB/convert/`. Tagged base64 is in `LIB/models/espresso/tagged_base64/tagged_base64.ts`.
 - **Rollup payloads are decoded at display time:**
-  - Arbitrum Nitro batches have per-message `try/catch` (`nitro_batch_display.tsx:54-71`).
+  - Arbitrum Nitro batches (`nitro_batch_display.tsx`) handle malformed data without crashing the page:
+    - A payload that isn't a well-formed batch hides the Nitro section (`extractNitroBatch`, `:121-208`).
+    - A message that doesn't decode keeps its raw bytes but shows no metadata (`:46-76`, `l1_incoming_message.ts:128-154`).
+    - A timestamp later than any `Date` can hold is shown in seconds (`:376-392`).
   - Optimism uses RLP (`optimism_batch_display.tsx:65-90`) with **no `try/catch`** around the call at `:147`.
   - Infinite Garden uses bincode.
 - **Namespace → rollup lookup** merges the mainnet list, the Decaf list and the fake entries into one map (`data.ts:314-362`), so a lookup ignores the current environment. Ligero's mainnet and Decaf entries share namespace 100042 (`data.ts:138,145`); the later entry wins.
@@ -353,7 +356,7 @@ Severity is my judgement. Each item cites its evidence.
 5. **No pre-flight checks.** There is no transaction simulation, and the validator address used for `delegate` comes from the staking API without an on-chain check.
 6. **Weak config validation.** Contract addresses are checked only for a `0x` prefix. Water and Milk share chain id 1337.
 7. **Hot loop in the summary poll.** The explorer-summary poll re-fetches immediately, with no sleep, when the transaction count goes backwards (`hot_shot_query_service_adapters.tsx:257-265`, re-read during this review).
-8. **Unguarded Optimism decoder.** A malformed blob in an Optimism-integration namespace crashes the transaction page (`optimism_batch_display.tsx:147`).
+8. **Unguarded Optimism decoder.** A malformed blob in an Optimism-integration namespace crashes the transaction page (`optimism_batch_display.tsx:147`). So does a batch that decodes but holds a timestamp later than any `Date` can hold (`optimism_batch_display.tsx:249-251`, `ethereum_display.tsx:71`; [#490](https://github.com/EspressoSystems/espresso-block-explorer/issues/490)).
 9. **Swallowed errors.** Several `catch` blocks discard errors without logging: `EXP/src/client_components/layout.tsx:36`, `newest_block_height.ts:26`, `block_page.tsx:173`.
 10. **No security headers** on either nginx site.
 
