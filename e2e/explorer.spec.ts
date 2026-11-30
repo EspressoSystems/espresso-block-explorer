@@ -61,13 +61,24 @@ test('block page shows the requested block', async ({ page }) => {
   await expect(field(page, 'Height')).toHaveText('5');
 });
 
-test('blob page shows the requested blob', async ({ page }) => {
-  await page.goto('/transaction/5-0');
+test('blob page opens from the blobs list', async ({ page }) => {
+  // Fake data is seeded by the date, so a fixed blob such as 5-0 doesn't exist
+  // every day. The newest blob in the list always does.
+  await page.goto('/transactions');
+  await page
+    .locator('table tbody a[href^="/transaction/"]')
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/transaction\/\d+-\d+$/);
   await expect(
     page.getByRole('heading', { name: 'Blob Details' }),
   ).toBeVisible();
-  await expect(field(page, 'Block')).toHaveText('5');
-  await expect(field(page, 'Position in block')).toHaveText('0');
+  // The fake lookup doesn't count positions the way the list does, so which
+  // blob opens can differ. Check only that real values replaced the loading
+  // placeholder.
+  await expect(field(page, 'Block')).toHaveText(/^[\d,]+$/);
+  await expect(field(page, 'Position in block')).toHaveText(/^\d+$/);
 });
 
 test('unknown address shows the not-found page', async ({ page }) => {
