@@ -9,7 +9,7 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-    # Each family's packages must share one version, so they update together, majors included.
+    # One PR per family, majors included: updating one Storybook package alone broke CI (#488).
     groups:
       storybook:
         patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
