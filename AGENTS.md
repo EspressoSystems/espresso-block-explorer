@@ -14,7 +14,7 @@ Guidance for coding agents (Claude Code, Codex and others) working in this repos
 - Use subagents for independent code investigation or review when helpful.
 
 ## Development rules
-- **Never invent or edit chain data.** Protocol behavior, contract ABIs (`src/contracts/*/*_abi.ts`), contract addresses, chain IDs and RPC or service URLs change only with a cited source, such as a contracts-repo commit or a deployment record. Mocks and test fixtures may use made-up values. Real networks environments (Decaf, Mainnet, milk and water) must never use made-up values.
+- **Never invent or edit chain data.** Protocol behavior, contract ABIs (`src/contracts/*/*_abi.ts`), contract addresses, chain IDs and RPC or service URLs change only with a cited source, such as a contracts-repo commit or a deployment record. Mocks and test fixtures may use made-up values. Real network environments (Decaf, Mainnet, Milk and Water) must never use made-up values.
 - **No secrets in git.** Local config (each app's `public/config.json`, and the staking app's `config.local.json`) is gitignored. Change `public/config.example.json` instead, and never commit a real WalletConnect project ID, RPC key or `.env` file.
 - **Don't push or open PRs unless a human asks.** Commit only when asked.
 - **Keep `docs/architecture.md` current.** It is the human-facing reference for this repo. If a change makes anything in it wrong (a command, path, flow, config, version or risk), update it in the same PR.
