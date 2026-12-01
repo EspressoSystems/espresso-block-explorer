@@ -1,4 +1,3 @@
-import { assertNotNull } from '@/assert/assert';
 import { default as TableLabeledValue } from '@/block_explorer/components/layout/table_labeled_value/table_labeled_value';
 import { default as CopyWalletAddress } from '@/block_explorer/components/text/copy_wallet_address';
 import {
@@ -65,7 +64,10 @@ export function decodeNitroMessageWithMetadata(
       messageWithMetadataDeserializer.deserializeUint64();
 
     const message = decodeNitroL1IncomingMessage(messageData);
-    assertNotNull(message);
+    if (message === null) {
+      return null;
+    }
+
     return new NitroMessageWithMetadata(message, delayedMessagesRead);
   } catch (err) {
     console.debug('Failed to decode Nitro Message with Metadata', err);
@@ -122,41 +124,59 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
   // Data encoding may change / be modified by different versioning in the
   // future.
 
-  // Data is expected to be a 32 byte Signature
+  // Data is expected to start with the signature (integers are big-endian):
   //
-  // Afterwards, until the payload is all accounted for it should be the
-  // following elements:
+  // - Signature Length (uint64)
+  // - Signature (Signature Length bytes)
+  //
+  // Afterwards, until the payload is all accounted for, message records:
   //
   // - Message Index (uint64)
   // - Message Length (uint64)
   // - Message Contents (Uint8Array of Message Length bytes)
 
+  // Payloads that don't fit this format return null rather than throw, or
+  // return the complete messages read before the data ran out.
+  const l = payload.byteLength;
+  if (l < 8) {
+    return null;
+  }
+
   let i = 0;
-  const dv = new DataView(payload.buffer);
+  const dv = new DataView(payload.buffer, payload.byteOffset, l);
   const signatureLength = dv.getBigUint64(0, false);
   i += 8;
 
-  // 32 bytes for the signature
+  // Compared as a bigint, as a uint64 can exceed Number's precision.
+  if (signatureLength > BigInt(l - i)) {
+    return null;
+  }
+
   const signature = payload.subarray(i, i + Number(signatureLength));
   // Validate the Signature?
   i += signature.byteLength;
 
-  const l = payload.byteLength;
-  for (; i < l;) {
-    const messageIndex = dv.getBigUint64(i, false);
+  let truncated = false;
+  while (i < l) {
+    if (l - i < 16) {
+      console.error('nitro batch data is malformed, message header is cut off');
+      truncated = true;
+      break;
+    }
 
+    const messageIndex = dv.getBigUint64(i, false);
     i += 8;
     const dataSize = dv.getBigUint64(i, false);
     i += 8;
 
-    const size = Number(dataSize);
-    if (i + size > l) {
+    if (dataSize > BigInt(l - i)) {
       console.error(
         'nitro batch data is malformed, message size exceeds data length',
         i,
-        size,
+        dataSize,
         l,
       );
+      truncated = true;
       break;
     }
 
@@ -175,6 +195,10 @@ export function extractNitroBatch(payload: Uint8Array): null | NitroBatchV0 {
         nitroMessageWithMetadata,
       ),
     );
+  }
+
+  if (truncated && messages.length === 0) {
+    return null;
   }
 
   return new NitroBatchV0(
@@ -348,6 +372,25 @@ const KindDisplay: React.FC<KindDisplayProps> = ({ kind }) => {
   }
 };
 
+// The most seconds a Date can hold: 8.64e15 milliseconds.
+const maxDateSeconds = 8_640_000_000_000n;
+
+/**
+ * NitroTimestamp shows a header timestamp as a date, or in seconds when it is
+ * later than any Date can hold.
+ */
+const NitroTimestamp: React.FC<{ seconds: bigint }> = ({ seconds }) => {
+  if (seconds > maxDateSeconds) {
+    return (
+      <>
+        <NumberText number={seconds} /> <Text text="seconds" />
+      </>
+    );
+  }
+
+  return <DateTimeText date={new Date(Number(seconds) * 1000)} />;
+};
+
 export interface NitroMessageWithMetadataDisplayProps {
   data: null | NitroMessageWithMetadata;
 }
@@ -396,9 +439,7 @@ export const NitroMessageWithMetadataDisplay: React.FC<
 
       <TableLabeledValue>
         <Text text="Timestamp" />
-        <DateTimeText
-          date={new Date(Number(data.message.header.timestamp) * 1000)}
-        />
+        <NitroTimestamp seconds={data.message.header.timestamp} />
       </TableLabeledValue>
 
       {/* Delayed Messages */}
