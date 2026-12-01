@@ -41,7 +41,7 @@
     "@vitest/coverage-istanbul": "^5",
     "@vitest/web-worker": "^5",
     "eslint": "^9",
-    "eslint-config-next": "^16.0.6",
+    "eslint-config-next": "^16.4.6",
     "espresso-block-explorer-components": "*",
     "jsdom": "^30",
     "next-router-mock": "^1",
