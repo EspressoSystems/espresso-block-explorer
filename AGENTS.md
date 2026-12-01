@@ -1,25 +1,30 @@
 # AGENTS.md
-
+Espresso Explorer & Staking UI - Agent Instructions.
 Guidance for coding agents (Claude Code, Codex and others) working in this repository. `CLAUDE.md` imports this file. For the full, cited architecture, see [docs/architecture.md](docs/architecture.md).
 
-## Rules
+## Development workflow
+- Read `docs/architecture.md` before architectural changes.
+- Follow existing framework, package manager and component conventions.
+- Inspect relevant code and tests before editing.
+- Plan nontrivial changes.
+- Keep changes focused and reviewable.
+- Avoid unrelated refactors or unnecessary dependencies.
+- Add/update tests for behavior changes.
+- Never disable checks to make a change pass.
+- Use subagents for independent code investigation or review when helpful.
 
-- **Staking code needs human review.** Changes under the paths below decide where users' tokens go, so they are owned by the staking reviewers in `CODEOWNERS`. Change them only when the task asks for it, keep those PRs focused, and say in the PR description what was verified and how.
-  - `packages/espresso-block-explorer-components/src/contracts/`
-  - `packages/espresso-block-explorer-components/src/sites/delegation_ui/`
-  - `packages/espresso-block-explorer-components/src/service/espresso_staking_api_service/`
-  - `packages/espresso-block-explorer-components/src/service/hotshot_query_service/reward_state/`
-  - `packages/delegation-ui/`
-  - `docker/`
-- **Never invent or edit chain data.** Contract ABIs (`src/contracts/*/*_abi.ts`), contract addresses, chain IDs and RPC or service URLs change only with a cited source, such as a contracts-repo commit or a deployment record.
+## Development rules
+- **Never invent or edit chain data.** Protocol behavior, contract ABIs (`src/contracts/*/*_abi.ts`), contract addresses, chain IDs and RPC or service URLs change only with a cited source, such as a contracts-repo commit or a deployment record. Mocks and test fixtures may use made-up values. Real networks environments (Decaf, Mainnet, milk and water) must never use made-up values.
 - **No secrets in git.** Local config (each app's `public/config.json`, and the staking app's `config.local.json`) is gitignored. Change `public/config.example.json` instead, and never commit a real WalletConnect project ID, RPC key or `.env` file.
 - **Don't push or open PRs unless a human asks.** Commit only when asked.
 - **Keep `docs/architecture.md` current.** It is the human-facing reference for this repo. If a change makes anything in it wrong (a command, path, flow, config, version or risk), update it in the same PR.
 - **Leave `package-lock.json` alone** unless the task is a dependency change. Check that the diff contains only the intended packages. npm 11 drops the `libc` fields from native-binary entries: that is expected and harmless (Alpine then installs both glibc and musl binaries), so don't restore them by hand.
+- **Staking code needs human review.** The paths in the Staking section of `CODEOWNERS` decide where users' tokens go, so the staking reviewers own them. Before editing, check whether a file falls under one of them. Change those paths only when the task asks for it, keep those PRs focused, and say in the PR description what was verified and how.
+- **Never let parallel agents edit the same files simultaneously.**
 
-## Before saying a change is done
-
-Run from the repo root and report the results:
+## Validation & Definition of done
+- Report any check that cannot be run.
+- Before saying a change is done, run from the repo root and report the results:
 
 ```sh
 npm run build        # also produces the static exports the smoke tests use
@@ -29,7 +34,27 @@ npm run test
 npm run e2e          # Playwright smoke tests against the production builds
 ```
 
+- Also report:
+  1. Files changed and behavior implemented.
+  2. Test/build results.
+  3. Browser verification, including error states.
+  4. Remaining risks and unverified behavior.
+  5. Decisions requiring human approval.
+
 UI changes also need before/after screenshots in light and dark mode. Check that `docs/architecture.md` still matches the change.
+
+## Blockchain and wallet safety
+- Treat wallet connections, approvals, signing, and transaction construction as security-sensitive.
+- For changes involving wallet signing, staking, delegation, contract integration, token amounts, or network configuration, propose a plan and obtain human approval before editing.
+- Never introduce automatic signing/submission.
+- Never use real funds or private keys for testing.
+- Do not initiate real transactions without explicit authorization.
+
+## Code review rules
+- Flag unsafe chain, contract, recipient, amount, token-decimal, or function-argument changes.
+- Flag misleading transaction status, confirmation, or finality displays.
+- Flag regressions in explorer data correctness or staking/delegation.
+- Prioritize actual bugs and security risks over style.
 
 ## Repository layout
 
