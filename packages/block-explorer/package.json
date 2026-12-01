@@ -38,8 +38,8 @@
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^6",
-    "@vitest/coverage-istanbul": "^5",
-    "@vitest/web-worker": "^5",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "@vitest/web-worker": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "^16.0.6",
     "espresso-block-explorer-components": "*",
@@ -47,6 +47,6 @@
     "next-router-mock": "^1",
     "typescript": "^6",
     "vite": "^8",
-    "vitest": "^5"
+    "vitest": "^5.1.2"
   }
 }
