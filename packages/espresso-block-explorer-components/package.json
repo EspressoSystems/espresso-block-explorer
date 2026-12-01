@@ -30,7 +30,7 @@
     "ethereum-blockies-base64": "^1.0.2",
     "globals": "^17.14.0",
     "jsdom": "^30",
-    "prettier": "^3.1.1",
+    "prettier": "^3.10.1",
     "react": "^19",
     "react-dom": "^19",
     "react-lottie": "^1.2.4",
