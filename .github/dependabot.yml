@@ -9,3 +9,9 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # Each family's packages must share one version, so they update together, majors included.
+    groups:
+      storybook:
+        patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+      typescript-eslint:
+        patterns: ["typescript-eslint", "@typescript-eslint/*"]
