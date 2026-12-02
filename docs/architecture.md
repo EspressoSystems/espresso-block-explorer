@@ -307,7 +307,8 @@ These are taken from `package.json` scripts, `turbo.json`, `justfile` and `READM
 - Pushes to `ghcr.io/espressosystems/espresso-block-explorer` and `ghcr.io/espressosystems/espresso-delegation-ui` on every event except pull requests. Tags come from `docker/metadata-action` defaults.
 
 **Repository automation**
-- Dependabot updates GitHub Actions and npm dependencies daily, both from the repo root (`.github/dependabot.yml`). It groups eligible Storybook and typescript-eslint version updates by family, majors included, because updating one Storybook package alone broke CI (#488).
+- Dependabot updates GitHub Actions and npm dependencies daily, both from the repo root (`.github/dependabot.yml`). It groups eligible Storybook, typescript-eslint and Vitest version updates by family, majors included, because updating one Storybook package alone broke CI (#488). It skips `@types/node` majors, which follow the Node major in `.nvmrc`.
+- Vitest, its `@vitest/*` packages and Prettier are declared in the root `package.json` as well as in the packages that use them, because root packages also depend on them (jest-dom and vitest-canvas-mock on Vitest, eslint-plugin-prettier on Prettier). Dependabot installs at the root only what the root `package.json` declares; anything else it nests inside each package, leaving two versions (#495) that can break CI (#497). The packages keep their entries because Docker's `npm ci --workspaces` skips root dev dependencies. After such an update, `npm ls <package>` should show one version.
 - `CODEOWNERS`: `fkrell` is the default owner. `fkrell`, `jbearer` and `Ancient123` own the staking paths: contracts, wallet flows, staking and reward services, the staking app, `docker/` and `Dockerfile`. Owners are only required reviewers if branch protection has "Require review from Code Owners" on.
 
 **Deployment**

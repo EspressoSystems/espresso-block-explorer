@@ -15,3 +15,9 @@ updates:
         patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
       typescript-eslint:
         patterns: ["typescript-eslint", "@typescript-eslint/*"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+    ignore:
+      # Node types follow the Node major in .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
