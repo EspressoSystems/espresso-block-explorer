@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{m as t,u as n}from"./typography-CtP75KlE.js";function r(){return(r=e((()=>{})))()}var i;function a(){return(a=e((()=>{t(),i=n(`h1`)})))()}export{a as n,r,i as t};
