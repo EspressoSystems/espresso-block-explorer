@@ -27,7 +27,7 @@
     "react": "^19",
     "react-dom": "^19",
     "viem": "^2.30.6",
-    "wagmi": "^3.7.7"
+    "wagmi": "^3.7.11"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.0",
