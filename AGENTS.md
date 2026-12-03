@@ -142,7 +142,7 @@ These Next.js versions may differ from what you know. Before writing Next-specif
 - **Files.** snake_case `.ts`/`.tsx` files. Plain CSS sits next to each component.
 - **CSS variables.** Word groups use one hyphen and categories use two: `--color--slate-950`, `--card--background-color`, `type--paragraph--text-100`. Every palette color `--color--X` has a contrasting `--on-color--X`.
 - **Comments.** JSDoc blocks that open with "funcName does X". Keep comments short and only where they add something.
-- **Dependency versions.** wagmi is pinned by `overrides` in the root `package.json`: change it there, not in a package. Each package uses TypeScript 6, but `npx tsc` from the root runs an older TypeScript 5, so run TypeScript through a package's scripts or from its folder.
+- **Dependency versions.** wagmi is pinned twice in the root `package.json`, in `overrides` and in `devDependencies`, with the same exact version. Change both together, plus the packages' `^` ranges (see `docs/architecture.md`). Each package uses TypeScript 6, but `npx tsc` from the root runs an older TypeScript 5, so run TypeScript through a package's scripts or from its folder.
 - **Commits.** Sentence-case imperative subjects with no conventional-commit prefix. Branches are named `feat/`, `fix/`, `design/`, `chore/` or `docs/`, and PRs merge with merge commits.
 
 ## CI
